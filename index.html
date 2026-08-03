@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mijn Dagbudget</title>
+  <style>
+    :root {
+      --bg: #f4f7f7;
+      --card: #ffffff;
+      --primary: #077176;
+      --primary-dark: #05575b;
+      --accent: #ea8127;
+      --text: #2f3437;
+      --muted: #6e777b;
+      --ok: #d9ead3;
+      --warn: #fff2cc;
+      --danger: #f4cccc;
+      --border: #d8dede;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .app {
+      width: min(100%, 520px);
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    header {
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--primary);
+      font-size: 1.7rem;
+    }
+
+    .subtitle {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+    }
+
+    .hero {
+      text-align: center;
+      background: linear-gradient(135deg, #eaf4f4, #ffffff);
+      border: 2px solid #c9e2e3;
+    }
+
+    .hero-label {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .hero-amount {
+      font-size: 2.6rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 8px 0;
+    }
+
+    .hero-note {
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat {
+      background: #f8faf9;
+      border-radius: 12px;
+      padding: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .stat .label {
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .stat .value {
+      margin-top: 5px;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      background: #fff;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    button {
+      width: 100%;
+      padding: 13px 16px;
+      border: 0;
+      border-radius: 11px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #eceff0;
+      color: var(--text);
+      margin-top: 8px;
+    }
+
+    .btn-danger {
+      background: #b64c4c;
+      color: white;
+      margin-top: 8px;
+    }
+
+    .progress-wrap {
+      background: #e5ebeb;
+      height: 16px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width .3s ease;
+    }
+
+    .section-title {
+      margin: 0 0 12px 0;
+      font-size: 1.05rem;
+    }
+
+    .expense-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .expense-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .expense-item:last-child {
+      border-bottom: 0;
+    }
+
+    .expense-main {
+      flex: 1;
+    }
+
+    .expense-desc {
+      font-weight: 700;
+    }
+
+    .expense-date {
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 3px;
+    }
+
+    .expense-amount {
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    details summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .note {
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-top: 10px;
+    }
+
+    .status-good { color: #247a3b; }
+    .status-warn { color: #9a6a00; }
+    .status-bad { color: #a52a2a; }
+
+    @media (max-width: 380px) {
+      .hero-amount { font-size: 2.2rem; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Mijn Dagbudget</h1>
+    <div class="subtitle">Eenvoudig sparen en dagelijks weten wat je mag uitgeven.</div>
+  </header>
+
+  <section class="card hero">
+    <div class="hero-label" id="todayLabel">Vandaag beschikbaar</div>
+    <div class="hero-amount" id="todayBudget">€ 0,00</div>
+    <div class="hero-note" id="todayNote">Vul eerst je instellingen in.</div>
+  </section>
+
+  <section class="card">
+    <div class="grid">
+      <div class="stat">
+        <div class="label">Weekbudget</div>
+        <div class="value" id="weekBudget">€ 0,00</div>
+      </div>
+      <div class="stat">
+        <div class="label">Nog beschikbaar</div>
+        <div class="value" id="weekRemaining">€ 0,00</div>
+      </div>
+      <div class="stat">
+        <div class="label">Deze week uitgegeven</div>
+        <div class="value" id="weekSpent">€ 0,00</div>
+      </div>
+      <div class="stat">
+        <div class="label">Spaardoel bereikt</div>
+        <div class="value" id="goalPercent">0%</div>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar" id="goalProgress"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="section-title">Uitgave toevoegen</h2>
+    <div class="field">
+      <label for="expenseDescription">Omschrijving</label>
+      <input id="expenseDescription" type="text" placeholder="Bijvoorbeeld: boodschappen" />
+    </div>
+    <div class="field">
+      <label for="expenseAmount">Bedrag (€)</label>
+      <input id="expenseAmount" type="number" min="0" step="0.01" placeholder="0,00" />
+    </div>
+    <div class="field">
+      <label for="expenseDate">Datum</label>
+      <input id="expenseDate" type="date" />
+    </div>
+    <button class="btn-primary" onclick="addExpense()">Uitgave bewaren</button>
+  </section>
+
+  <section class="card">
+    <h2 class="section-title">Uitgaven deze week</h2>
+    <ul class="expense-list" id="expenseList"></ul>
+    <div class="note" id="emptyExpenses">Nog geen uitgaven geregistreerd.</div>
+  </section>
+
+  <section class="card">
+    <details>
+      <summary>Instellingen</summary>
+      <div style="margin-top:14px">
+        <div class="field">
+          <label for="currentSavings">Huidig spaargeld (€)</label>
+          <input id="currentSavings" type="number" min="0" step="0.01" />
+        </div>
+        <div class="field">
+          <label for="savingsGoal">Spaardoel (€)</label>
+          <input id="savingsGoal" type="number" min="0" step="0.01" />
+        </div>
+        <div class="field">
+          <label for="years">Aantal jaren</label>
+          <input id="years" type="number" min="1" step="1" />
+        </div>
+        <div class="field">
+          <label for="monthlyIncome">Netto inkomen per maand (€)</label>
+          <input id="monthlyIncome" type="number" min="0" step="0.01" />
+        </div>
+        <div class="field">
+          <label for="fixedCosts">Vaste kosten per maand (€)</label>
+          <input id="fixedCosts" type="number" min="0" step="0.01" />
+        </div>
+        <div class="field">
+          <label for="weekendFactor">Weekendfactor</label>
+          <select id="weekendFactor">
+            <option value="1">Weekend gelijk aan weekdag</option>
+            <option value="1.25">Weekend 25% hoger</option>
+            <option value="1.5" selected>Weekend 50% hoger</option>
+            <option value="2">Weekend dubbel budget</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="saveSettings()">Instellingen bewaren</button>
+        <button class="btn-secondary" onclick="exportData()">Gegevens exporteren</button>
+        <button class="btn-danger" onclick="resetApp()">Alles wissen</button>
+      </div>
+    </details>
+  </section>
+
+  <section class="card">
+    <div class="note">
+      De app gebruikt een weekbudget. Niet-gebruikt budget schuift automatisch door naar de volgende dag.
+      Een dagbedrag is dus een richtbedrag, geen harde limiet.
+    </div>
+  </section>
+</div>
+
+<script>
+  const defaultSettings = {
+    currentSavings: 0,
+    savingsGoal: 50000,
+    years: 5,
+    monthlyIncome: 3000,
+    fixedCosts: 1800,
+    weekendFactor: 1.5
+  };
+
+  let settings = JSON.parse(localStorage.getItem("budgetSettings")) || defaultSettings;
+  let expenses = JSON.parse(localStorage.getItem("budgetExpenses")) || [];
+
+  const euro = new Intl.NumberFormat("nl-BE", {
+    style: "currency",
+    currency: "EUR"
+  });
+
+  function localDateString(date = new Date()) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  }
+
+  function getWeekStart(date = new Date()) {
+    const d = new Date(date);
+    const day = d.getDay() || 7;
+    d.setHours(0,0,0,0);
+    d.setDate(d.getDate() - day + 1);
+    return d;
+  }
+
+  function getWeekEnd(date = new Date()) {
+    const start = getWeekStart(date);
+    const end = new Date(start);
+    end.setDate(start.getDate() + 6);
+    end.setHours(23,59,59,999);
+    return end;
+  }
+
+  function dateInCurrentWeek(dateString) {
+    const d = new Date(dateString + "T12:00:00");
+    return d >= getWeekStart() && d <= getWeekEnd();
+  }
+
+  function calculate() {
+    const remainingGoal = Math.max(settings.savingsGoal - settings.currentSavings, 0);
+    const monthlySaving = settings.years > 0 ? remainingGoal / (settings.years * 12) : 0;
+    const monthlyFree = Math.max(settings.monthlyIncome - settings.fixedCosts - monthlySaving, 0);
+    const weeklyBudget = monthlyFree * 12 / 52;
+
+    const thisWeekExpenses = expenses.filter(e => dateInCurrentWeek(e.date));
+    const spent = thisWeekExpenses.reduce((sum, e) => sum + Number(e.amount), 0);
+    const remaining = Math.max(weeklyBudget - spent, 0);
+
+    const today = new Date();
+    const todayDay = today.getDay();
+    const days = [];
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(getWeekStart());
+      d.setDate(d.getDate() + i);
+      if (d >= new Date(today.getFullYear(), today.getMonth(), today.getDate())) {
+        days.push(d);
+      }
+    }
+
+    const weights = days.map(d => {
+      const day = d.getDay();
+      return (day === 0 || day === 6) ? Number(settings.weekendFactor) : 1;
+    });
+
+    const totalWeight = weights.reduce((a,b) => a+b, 0);
+    const todayWeight = (todayDay === 0 || todayDay === 6) ? Number(settings.weekendFactor) : 1;
+    const todayBudget = totalWeight > 0 ? remaining * todayWeight / totalWeight : 0;
+
+    const goalPercent = settings.savingsGoal > 0
+      ? Math.min((settings.currentSavings / settings.savingsGoal) * 100, 100)
+      : 0;
+
+    return {
+      remainingGoal,
+      monthlySaving,
+      weeklyBudget,
+      spent,
+      remaining,
+      todayBudget,
+      goalPercent,
+      thisWeekExpenses
+    };
+  }
+
+  function render() {
+    const c = calculate();
+    const today = new Date();
+    const weekend = today.getDay() === 0 || today.getDay() === 6;
+
+    document.getElementById("todayBudget").textContent = euro.format(c.todayBudget);
+    document.getElementById("todayLabel").textContent = weekend
+      ? "Vandaag beschikbaar — weekenddag"
+      : "Vandaag beschikbaar — weekdag";
+
+    let note = `Nog ${euro.format(c.remaining)} beschikbaar voor deze week.`;
+    if (c.remaining <= 0) note = "Je weekbudget is opgebruikt.";
+    document.getElementById("todayNote").textContent = note;
+
+    document.getElementById("weekBudget").textContent = euro.format(c.weeklyBudget);
+    document.getElementById("weekRemaining").textContent = euro.format(c.remaining);
+    document.getElementById("weekSpent").textContent = euro.format(c.spent);
+    document.getElementById("goalPercent").textContent = `${c.goalPercent.toFixed(0)}%`;
+    document.getElementById("goalProgress").style.width = `${c.goalPercent}%`;
+
+    const amountEl = document.getElementById("todayBudget");
+    amountEl.className = "hero-amount";
+    if (c.todayBudget > 20) amountEl.classList.add("status-good");
+    else if (c.todayBudget > 0) amountEl.classList.add("status-warn");
+    else amountEl.classList.add("status-bad");
+
+    renderExpenses(c.thisWeekExpenses);
+  }
+
+  function renderExpenses(list) {
+    const ul = document.getElementById("expenseList");
+    ul.innerHTML = "";
+    document.getElementById("emptyExpenses").style.display = list.length ? "none" : "block";
+
+    list
+      .sort((a,b) => b.date.localeCompare(a.date))
+      .forEach(expense => {
+        const li = document.createElement("li");
+        li.className = "expense-item";
+        li.innerHTML = `
+          <div class="expense-main">
+            <div class="expense-desc">${escapeHtml(expense.description || "Uitgave")}</div>
+            <div class="expense-date">${formatDate(expense.date)}</div>
+          </div>
+          <div class="expense-amount">${euro.format(expense.amount)}</div>
+        `;
+        li.addEventListener("dblclick", () => deleteExpense(expense.id));
+        ul.appendChild(li);
+      });
+  }
+
+  function addExpense() {
+    const description = document.getElementById("expenseDescription").value.trim();
+    const amount = Number(document.getElementById("expenseAmount").value);
+    const date = document.getElementById("expenseDate").value;
+
+    if (!amount || amount <= 0 || !date) {
+      alert("Vul een geldig bedrag en een datum in.");
+      return;
+    }
+
+    expenses.push({
+      id: Date.now(),
+      description,
+      amount,
+      date
+    });
+
+    localStorage.setItem("budgetExpenses", JSON.stringify(expenses));
+    document.getElementById("expenseDescription").value = "";
+    document.getElementById("expenseAmount").value = "";
+    render();
+  }
+
+  function deleteExpense(id) {
+    if (!confirm("Deze uitgave verwijderen?")) return;
+    expenses = expenses.filter(e => e.id !== id);
+    localStorage.setItem("budgetExpenses", JSON.stringify(expenses));
+    render();
+  }
+
+  function loadSettingsForm() {
+    document.getElementById("currentSavings").value = settings.currentSavings;
+    document.getElementById("savingsGoal").value = settings.savingsGoal;
+    document.getElementById("years").value = settings.years;
+    document.getElementById("monthlyIncome").value = settings.monthlyIncome;
+    document.getElementById("fixedCosts").value = settings.fixedCosts;
+    document.getElementById("weekendFactor").value = settings.weekendFactor;
+  }
+
+  function saveSettings() {
+    settings = {
+      currentSavings: Number(document.getElementById("currentSavings").value) || 0,
+      savingsGoal: Number(document.getElementById("savingsGoal").value) || 0,
+      years: Number(document.getElementById("years").value) || 1,
+      monthlyIncome: Number(document.getElementById("monthlyIncome").value) || 0,
+      fixedCosts: Number(document.getElementById("fixedCosts").value) || 0,
+      weekendFactor: Number(document.getElementById("weekendFactor").value) || 1
+    };
+
+    localStorage.setItem("budgetSettings", JSON.stringify(settings));
+    render();
+    alert("Instellingen bewaard.");
+  }
+
+  function resetApp() {
+    if (!confirm("Alle instellingen en uitgaven wissen?")) return;
+    localStorage.removeItem("budgetSettings");
+    localStorage.removeItem("budgetExpenses");
+    settings = {...defaultSettings};
+    expenses = [];
+    loadSettingsForm();
+    render();
+  }
+
+  function exportData() {
+    const data = {
+      settings,
+      expenses,
+      exportDate: new Date().toISOString()
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type: "application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "mijn-dagbudget-backup.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function formatDate(dateString) {
+    return new Date(dateString + "T12:00:00").toLocaleDateString("nl-BE", {
+      weekday: "short",
+      day: "2-digit",
+      month: "2-digit"
+    });
+  }
+
+  function escapeHtml(text) {
+    return text.replace(/[&<>"']/g, function(m) {
+      return ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+      })[m];
+    });
+  }
+
+  document.getElementById("expenseDate").value = localDateString();
+  loadSettingsForm();
+  render();
+</script>
+</body>
+</html>
